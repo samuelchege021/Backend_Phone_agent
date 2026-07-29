@@ -1,4 +1,9 @@
 # phone_catalog.py
+import os
+from dotenv import load_dotenv
+
+load_dotenv()
+API_BASE_URL = os.environ.get("API_BASE_URL", "http://127.0.0.1:5000")
 
 PHONES = [
     {
@@ -9,7 +14,7 @@ PHONES = [
         "specs": "6.5 inch AMOLED display, 8GB RAM, 128GB storage, "
                  "50MP triple camera, 5000mAh battery, 5G support.",
         "category": "Mid-range",
-        "image_url": "http://127.0.0.1:5000/api/image/P001"
+        "image_url": f"{API_BASE_URL}/api/image/P001"
     },
     {
         "id": "P002",
@@ -20,7 +25,7 @@ PHONES = [
                  "108MP quad camera, 5500mAh battery, 5G support, "
                  "wireless charging.",
         "category": "Flagship",
-        "image_url": "http://127.0.0.1:5000/api/image/P002"
+        "image_url": f"{API_BASE_URL}/api/image/P002"
     },
     {
         "id": "P003",
@@ -30,7 +35,7 @@ PHONES = [
         "specs": "6.1 inch LCD display, 4GB RAM, 64GB storage, "
                  "13MP dual camera, 4000mAh battery, 4G only.",
         "category": "Budget",
-        "image_url": "http://127.0.0.1:5000/api/image/P003"
+        "image_url": f"{API_BASE_URL}/api/image/P003"
     },
 ]
 
