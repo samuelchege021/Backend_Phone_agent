@@ -2,18 +2,13 @@
 from flask import Flask, request, jsonify, Response
 from flask_cors import CORS
 from dotenv import load_dotenv
-import os
-import psycopg2
 from agent import ask_agent, save_history
+from db_pool import get_conn, release_conn
 
 load_dotenv()
 
 app = Flask(__name__)
 CORS(app)
-
-
-def get_db_connection():
-    return psycopg2.connect(os.environ["SUPABASE_DATABASE_URL"])
 
 
 @app.route("/api/chat", methods=["POST"])
@@ -43,15 +38,17 @@ def reset():
 
 @app.route("/api/image/<phone_id>", methods=["GET"])
 def get_image(phone_id):
-    conn = get_db_connection()
-    cur = conn.cursor()
-    cur.execute(
-        "SELECT image_data, image_mime FROM knowledge_chunks WHERE id = %s",
-        (phone_id,)
-    )
-    row = cur.fetchone()
-    cur.close()
-    conn.close()
+    conn = get_conn()
+    try:
+        cur = conn.cursor()
+        cur.execute(
+            "SELECT image_data, image_mime FROM knowledge_chunks WHERE id = %s",
+            (phone_id,)
+        )
+        row = cur.fetchone()
+        cur.close()
+    finally:
+        release_conn(conn)
 
     if row is None or row[0] is None:
         return jsonify({"error": "Image not found"}), 404
