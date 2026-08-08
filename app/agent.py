@@ -97,8 +97,7 @@ Customer question: {user_question}
 """
     return prompt
 
-
-def call_gemini_with_retry(prompt, tools, max_retries=3):
+def call_gemini_with_retry(prompt, tools, max_retries=4):
     for attempt in range(max_retries):
         try:
             return client.models.generate_content(
@@ -108,13 +107,11 @@ def call_gemini_with_retry(prompt, tools, max_retries=3):
             )
         except Exception as e:
             if attempt < max_retries - 1:
-                wait = 2 ** attempt
+                wait = min(2 ** attempt, 15)
                 print(f"(Server busy, retrying in {wait}s...)")
                 time.sleep(wait)
             else:
                 raise
-
-
 def rewrite_query(user_question, history):
     if not history:
         return user_question

@@ -10,7 +10,6 @@ load_dotenv()
 app = Flask(__name__)
 CORS(app)
 
-
 @app.route("/api/chat", methods=["POST"])
 def chat():
     data = request.get_json()
@@ -20,7 +19,13 @@ def chat():
     if not user_message:
         return jsonify({"error": "Message is required"}), 400
 
-    answer, sources = ask_agent(user_message, session_id)
+    try:
+        answer, sources = ask_agent(user_message, session_id)
+    except Exception as e:
+        print(f"Error in ask_agent: {e}")
+        answer = ("Sorry, our AI service is experiencing high demand right now. "
+                   "Please try again in a moment.")
+        sources = []
 
     return jsonify({
         "answer": answer,
